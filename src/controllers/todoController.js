@@ -1,109 +1,117 @@
-const todos = [
-  {
-    id: 1,
-    task: "Buy groceries",
-    completed: false,
-  },
-  {
-    id: 2,
-    task: "go to the gym",
-    completed: false,
-  },
-];
+const Todo = require("../models/Todo");
 
-const getTodoList = (req, res) => {
-  res.status(200).send({ todos: todos });
+const getTodoList = async (req, res) => {
+  try {
+    let todos = await Todo.find();
+    res.status(200).send({ todos: todos });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).send({ message: "Internal Server Error" });
+  }
 };
 
-const getTodoById = (req, res) => {
+const getTodoById = async (req, res) => {
   const { id } = req.params;
 
-  const todo = todos.find((element) => element.id == id);
+  try {
+    const todo = await Todo.findById(id);
 
-  if (!todo) {
-    res.status(404).send({ message: "item not found" });
+    if (!todo) {
+      res.status(404).send({ message: "item not found" });
+      return;
+    }
+    res.status(200).send({ todo: todo });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).send({ message: "Internal Server Error" });
     return;
   }
-  res.status(200).send({ todo: todo });
 };
 
-const updateTodoById = (req, res) => {
+const updateTodoById = async (req, res) => {
   const { id } = req.params;
-  const todo = todos.find((element) => element.id == id);
-
-  if (!todo) {
-    res.status(404).send({ message: "item not found" });
-    return;
-  }
-
   const { task, completed } = req.body;
 
   if (task) {
     if (!isNoneEmptyString(res, task)) return;
-    if (!isDuplicate(res, task, id)) return;
-    todo.task = task;
+    if (!(await isDuplicate(res, task, id))) return;
   }
 
-  if (completed != undefined) {
-    if (typeof completed != "boolean") {
-      res.status(400).send({ message: "completed type must be boolean" });
-      return;
-    }
-
-    todo.completed = completed;
-  }
-
-  res.status(200).send({ todo: todo });
-};
-
-const deleteTodoById = (req, res) => {
-  const { id } = req.params;
-
-  const todoIndex = todos.findIndex((element) => element.id == id);
-
-  if (todoIndex < 0) {
-    res.status(404).send({ message: "item not found" });
+  if (completed != undefined && typeof completed != "boolean") {
+    res.status(400).send({ message: "completed type must be boolean" });
     return;
   }
 
-  // delete todos[todoIndex];
-  todos.splice(todoIndex, 1);
-  res.status(200).send({ message: "todo deleted" });
+  try {
+    const todo = await Todo.findByIdAndUpdate(
+      id,
+      { task, completed },
+      { new: true }
+    );
+    if (!todo) {
+      res.status(404).send({ message: "item not found" });
+      return;
+    }
+    res.status(200).send({ todo: todo });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).send({ message: "Internal Server Error" });
+  }
 };
 
-const makeNewTodo = (req, res) => {
+const deleteTodoById = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const deletedTodo = await Todo.findByIdAndDelete(id);
+
+    if (!deletedTodo) {
+      res.status(404).send({ message: "item not found" });
+      return;
+    }
+
+    // delete todos[todoIndex];
+    res.status(200).send({ message: "todo deleted" });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).send({ message: "Internal Server Error" });
+  }
+};
+
+const makeNewTodo = async (req, res) => {
   const { task } = req.body;
 
-  if (!isTaskStringValid(res, task)) return;
+  if (!(await isTaskStringValid(res, task))) return;
 
-  const new_task = {
+  const newTask = new Todo({
     // id: todos.length + 1,
-    id: todos.length > 0 ? Math.max(...todos.map((todo) => todo.id)) + 1 : 1,
     task: task.trim(),
-    completed: false,
-  };
+  });
 
-  todos.push(new_task);
-
-  res.status(201).send({ message: "task created" });
+  try {
+    await newTask.save();
+    res.status(201).send({ message: "task created" });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).send({ message: "Internal Server Error" });
+  }
 };
 
-const isTaskStringValid = (res, task) => {
+const isTaskStringValid = async (res, task) => {
   if (!isNoneEmptyString(res, task)) return null;
 
-  if (!isDuplicate(res, task)) return null;
+  if (!(await isDuplicate(res, task))) return null;
 
   return task;
 };
 
-const isDuplicate = (res, task, excludeId = null) => {
-  if (
-    todos.filter(
-      (element) =>
-        element.task.trim().toLowerCase() === task.trim().toLowerCase() &&
-        element.id != excludeId
-    ).length >= 1
-  ) {
+const isDuplicate = async (res, task, excludeId = null) => {
+  const query = { task: task.trim() };
+  if (excludeId) {
+    query._id = { $ne: excludeId };
+  }
+  const count = await Todo.countDocuments(query);
+  if (count > 0) {
     res.status(409).send({ message: "item already exists" });
     return null;
   }
