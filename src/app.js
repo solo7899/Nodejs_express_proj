@@ -1,7 +1,8 @@
 const express = require("express");
 const todoRouter = require("./routes/todoRoutes");
+const errorHandler = require("./middleware/errorHandler");
 
-app = express();
+const app = express();
 app.use(express.json());
 
 // Routes
@@ -10,5 +11,11 @@ app.use("/todos", todoRouter);
 app.get("/", (req, res) => {
   res.send("hello world");
 });
+
+app.use((req, res) => {
+  res.status(404).send({ message: "Route not found" });
+});
+
+app.use(errorHandler);
 
 module.exports = app;
