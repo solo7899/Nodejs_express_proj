@@ -90,7 +90,7 @@ const makeNewTodo = async (req, res) => {
 
   try {
     await newTask.save();
-    res.status(201).send({ message: "task created" });
+    res.status(201).send({ message: "task created", todo: newTask });
   } catch (error) {
     console.log(error.message);
     res.status(500).send({ message: "Internal Server Error" });
