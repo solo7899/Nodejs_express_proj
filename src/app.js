@@ -1,11 +1,13 @@
 const express = require("express");
 const todoRouter = require("./routes/todoRoutes");
+const authRouter = require("./routes/authRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 app.use(express.json());
 
 // Routes
+app.use("/auth", authRouter);
 app.use("/todos", todoRouter);
 
 app.get("/", (req, res) => {
