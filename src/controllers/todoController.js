@@ -2,7 +2,7 @@ const Todo = require("../models/Todo");
 
 const getTodoList = async (req, res) => {
   try {
-    let todos = await Todo.find();
+    let todos = await Todo.find({ user: req.userId });
     res.status(200).send({ todos: todos });
   } catch (error) {
     console.log(error.message);
@@ -14,7 +14,7 @@ const getTodoById = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const todo = await Todo.findById(id);
+    const todo = await Todo.findOne({ _id: id, user: req.userId });
 
     if (!todo) {
       res.status(404).send({ message: "item not found" });
@@ -34,7 +34,7 @@ const updateTodoById = async (req, res) => {
 
   if (task) {
     if (!isNoneEmptyString(res, task)) return;
-    if (!(await isDuplicate(res, task, id))) return;
+    if (!(await isDuplicate(req, res, task, id))) return;
   }
 
   if (completed != undefined && typeof completed != "boolean") {
@@ -86,6 +86,7 @@ const makeNewTodo = async (req, res) => {
   const newTask = new Todo({
     // id: todos.length + 1,
     task: task.trim(),
+    user: req.userId,
   });
 
   try {
@@ -100,13 +101,13 @@ const makeNewTodo = async (req, res) => {
 const isTaskStringValid = async (res, task) => {
   if (!isNoneEmptyString(res, task)) return null;
 
-  if (!(await isDuplicate(res, task))) return null;
+  if (!(await isDuplicate(req, res, task))) return null;
 
   return task;
 };
 
-const isDuplicate = async (res, task, excludeId = null) => {
-  const query = { task: task.trim() };
+const isDuplicate = async (req, res, task, excludeId = null) => {
+  const query = { task: task.trim(), user: req.userId };
   if (excludeId) {
     query._id = { $ne: excludeId };
   }
