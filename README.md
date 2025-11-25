@@ -2,39 +2,6 @@
 
 A small Express-based TODO API for demonstration and learning purposes.
 
-## Overview
-
-- **Simple in-memory** TODO list API (no database).
-- Provides endpoints to create, read, update, and delete TODO items.
-- Intended for learning Express routing, controllers, and middleware.
-
-## Project Structure
-
-- `index.js` - app entry (loads `.env` and starts server).
-- `src/app.js` - configures Express app, routes, and middleware.
-- `src/routes/todoRoutes.js` - TODO routes.
-- `src/controllers/todoController.js` - request handlers and simple in-memory data.
-- `src/middleware/errorHandler.js` - basic error handler.
-
-## Prerequisites
-
-- Node.js (>= 16 recommended)
-- npm (comes with Node.js)
-
-## Installation
-
-Open a PowerShell terminal in the project root and run:
-
-```powershell
-npm install
-```
-
-Create a `.env` file to override the default port (optional):
-
-```text
-PORT=3000
-```
-
 ## Available npm scripts
 
 - `npm start` - run the app with Node (`node index`).
@@ -192,49 +159,3 @@ curl -X DELETE http://localhost:3000/todos/<id> -H "Authorization: Bearer <token
 ```
 
 ---
-
-## Development & linting
-
-- `npm run dev` — run with `nodemon` (auto-reload)
-- `npm run lint` — run ESLint
-- `npm run format` — run Prettier to format files
-
-Additions you may want while developing:
-
-- Postman/Insomnia collection for the endpoints
-- Unit/integration tests (e.g., Jest + supertest)
-
----
-
-## Troubleshooting
-
-- App fails to connect to MongoDB: ensure `MONGODB_URI` is correct and reachable. For Atlas, whitelist your IP or enable access.
-- Auth failures: set `JWT_SECRET` in `.env`.
-- `npm run dev` exits immediately: check console output for the thrown error (missing env vars, DB connection errors). You can temporarily start without DB by adding a try/catch in `index.js` or providing a valid `MONGODB_URI`.
-
-If you want to run the API without a database for quick testing, you can mock or temporarily swap the controller logic — but the current code expects MongoDB.
-
----
-
-## Where to look next in the code
-
-- `src/controllers/authController.js` — register/login logic and JWT issuance
-- `src/middleware/auth.js` — how the JWT is parsed and `req.userId` is attached
-- `src/controllers/todoController.js` — CRUD logic and validation for todos
-- `src/config/database.js` — MongoDB connect helper
-
----
-
-## Contributing / Next steps
-
-- Add tests and a CI workflow (GitHub Actions)
-- Harden input validation (`express-validator` or `Joi`)
-- Add API documentation (OpenAPI/Swagger)
-
----
-
-If you want, I can also:
-
-- add a `.env.example` file
-- create a Postman/Insomnia collection
-- add a basic GitHub Actions workflow that runs lint/tests
