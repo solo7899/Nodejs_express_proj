@@ -10,6 +10,11 @@ const todoSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    user: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
   { timestamps: true }
 );
