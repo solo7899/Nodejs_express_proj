@@ -23,7 +23,7 @@ const register = async (req, res) => {
   try {
     await User.create({ username, password });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).json({ message: "Internal server error" });
     return;
   }
