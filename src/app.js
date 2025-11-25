@@ -6,10 +6,11 @@ const auth = require("./middleware/auth");
 
 const app = express();
 app.use(express.json());
-app.use(auth);
 
 // Routes
 app.use("/auth", authRouter);
+
+app.use(auth);
 app.use("/todos", todoRouter);
 
 app.get("/", (req, res) => {

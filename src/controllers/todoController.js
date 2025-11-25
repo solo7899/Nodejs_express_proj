@@ -5,7 +5,7 @@ const getTodoList = async (req, res) => {
     let todos = await Todo.find({ user: req.userId });
     res.status(200).send({ todos: todos });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).send({ message: "Internal Server Error" });
   }
 };
@@ -22,7 +22,7 @@ const getTodoById = async (req, res) => {
     }
     res.status(200).send({ todo: todo });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).send({ message: "Internal Server Error" });
     return;
   }
@@ -54,7 +54,7 @@ const updateTodoById = async (req, res) => {
     }
     res.status(200).send({ todo: todo });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).send({ message: "Internal Server Error" });
   }
 };
@@ -73,7 +73,7 @@ const deleteTodoById = async (req, res) => {
     // delete todos[todoIndex];
     res.status(200).send({ message: "todo deleted" });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).send({ message: "Internal Server Error" });
   }
 };
@@ -81,7 +81,7 @@ const deleteTodoById = async (req, res) => {
 const makeNewTodo = async (req, res) => {
   const { task } = req.body;
 
-  if (!(await isTaskStringValid(res, task))) return;
+  if (!(await isTaskStringValid(req, res, task))) return;
 
   const newTask = new Todo({
     // id: todos.length + 1,
@@ -93,12 +93,12 @@ const makeNewTodo = async (req, res) => {
     await newTask.save();
     res.status(201).send({ message: "task created", todo: newTask });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).send({ message: "Internal Server Error" });
   }
 };
 
-const isTaskStringValid = async (res, task) => {
+const isTaskStringValid = async (req, res, task) => {
   if (!isNoneEmptyString(res, task)) return null;
 
   if (!(await isDuplicate(req, res, task))) return null;

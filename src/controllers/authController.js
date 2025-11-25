@@ -37,7 +37,7 @@ const login = async (req, res) => {
   try {
     existingUser = await userExists(username);
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).json({ message: "Internal server error" });
   }
 
@@ -50,7 +50,7 @@ const login = async (req, res) => {
   try {
     isPasswordCorrect = await existingUser.comparePassword(password);
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).json({ message: "Internal server error" });
     return;
   }
@@ -78,7 +78,7 @@ const userExists = async (username) => {
   try {
     return await User.findOne({ username });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     return true;
   }
 };
