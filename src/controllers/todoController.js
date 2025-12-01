@@ -43,8 +43,8 @@ const updateTodoById = async (req, res) => {
   }
 
   try {
-    const todo = await Todo.findByIdAndUpdate(
-      id,
+    const todo = await Todo.findOneAndUpdate(
+      { _id: id, user: req.userId },
       { task, completed },
       { new: true }
     );
@@ -63,14 +63,16 @@ const deleteTodoById = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const deletedTodo = await Todo.findByIdAndDelete(id);
+    const deletedTodo = await Todo.findOneAndDelete({
+      _id: id,
+      user: req.userId,
+    });
 
     if (!deletedTodo) {
       res.status(404).send({ message: "item not found" });
       return;
     }
 
-    // delete todos[todoIndex];
     res.status(200).send({ message: "todo deleted" });
   } catch (error) {
     console.log(error);

@@ -4,8 +4,10 @@ A small Express-based TODO API for demonstration and learning purposes.
 
 ## Available npm scripts
 
-- `npm start` - run the app with Node (`node index`).
-- `npm run dev` - run the app with `nodemon` for development.
+- `npm start` - run the backend with Node (`node index`).
+- `npm run dev` - run both backend and frontend concurrently for development.
+- `npm run dev:backend` - run only the backend with `nodemon`.
+- `npm run dev:frontend` - run only the frontend development server.
 - `npm test` - placeholder (no tests configured).
 - `npm run lint` - run ESLint.
 
@@ -64,7 +66,21 @@ JWT_SECRET=your_jwt_secret_here
 npm run dev
 ```
 
-Or start normally:
+This will start both the backend server (port 3000) and frontend development server (port 5173+) concurrently.
+
+To run only the backend:
+
+```powershell
+npm run dev:backend
+```
+
+To run only the frontend:
+
+```powershell
+npm run dev:frontend
+```
+
+Or start the backend normally (production mode):
 
 ```powershell
 npm start

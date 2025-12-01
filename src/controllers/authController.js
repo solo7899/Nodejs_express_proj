@@ -6,7 +6,14 @@ require("dotenv").config();
 const register = async (req, res) => {
   const { username, password } = req.body;
 
-  const existingUser = await userExists(username);
+  let existingUser;
+  try {
+    existingUser = await userExists(username);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
+    return;
+  }
 
   if (existingUser) {
     res.status(400).json({ message: "User already exists" });
@@ -39,6 +46,7 @@ const login = async (req, res) => {
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Internal server error" });
+    return;
   }
 
   if (!existingUser) {
@@ -79,7 +87,7 @@ const userExists = async (username) => {
     return await User.findOne({ username });
   } catch (error) {
     console.log(error);
-    return true;
+    throw error; // Re-throw error instead of returning true
   }
 };
 
